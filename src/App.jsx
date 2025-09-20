@@ -28,11 +28,19 @@ export default function App() {
     setBooks([...books, book]);
   }
 
+  function onTaggle(id) {
+    setBooks(
+      books.map((book) =>
+        book.id === id ? { ...book, isRead: !book.isRead } : book
+      )
+    );
+  }
+
   return (
     <div className="app">
       <Header />
       <AddNewBook onAddBook={handleAddBook} />
-      <BooksList books={books} />
+      <BooksList books={books} onTaggle={onTaggle} />
     </div>
   );
 }
@@ -77,13 +85,33 @@ function AddNewBook({ onAddBook }) {
   );
 }
 
-function BooksList({ books }) {
+function BooksList({ books, onTaggle }) {
+  const [filter, setFilter] = useState("all");
+
   return (
     <div>
-      {books.map((book) => (
-        <Book book={book} key={book.id} />
-      ))}
-      <select>
+      {filter === "all" &&
+        books.map((book) => (
+          <Book book={book} onTaggle={onTaggle} key={book.id} />
+        ))}
+
+      {filter === "read" &&
+        books.map(
+          (book) =>
+            book.isRead && (
+              <Book book={book} onTaggle={onTaggle} key={book.id} />
+            )
+        )}
+
+      {filter === "unread" &&
+        books.map(
+          (book) =>
+            !book.isRead && (
+              <Book book={book} onTaggle={onTaggle} key={book.id} />
+            )
+        )}
+
+      <select value={filter} onChange={(e) => setFilter(e.target.value)}>
         <option value="all">All</option>
         <option value="read">Read</option>
         <option value="unread">Unread</option>
@@ -92,11 +120,11 @@ function BooksList({ books }) {
   );
 }
 
-function Book({ book }) {
+function Book({ book, onTaggle }) {
   return (
-    <div className="book">
-      {book.isRead ? "✅" : "❎"}
-      <p>
+    <div>
+      <p className="book" onClick={() => onTaggle(book.id)}>
+        {book.isRead ? "✅" : "❎"}
         {book.title} {book.author}
       </p>
     </div>
