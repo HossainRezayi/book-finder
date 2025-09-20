@@ -11,8 +11,11 @@ body {
 }
 
 .app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 300px;
-  margin: 100px auto;
+  margin: 40px;
 }
 
 .book {

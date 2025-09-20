@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const initialBooks = [
   {
     id: 1,
@@ -12,7 +14,7 @@ const initialBooks = [
     isRead: false,
   },
   {
-    id: 1,
+    id: 3,
     title: "Deep Work",
     author: "Cal Newport",
     isRead: false,
@@ -20,11 +22,17 @@ const initialBooks = [
 ];
 
 export default function App() {
+  const [books, setBooks] = useState(initialBooks);
+
+  function handleAddBook(book) {
+    setBooks([...books, book]);
+  }
+
   return (
     <div className="app">
       <Header />
-      <AddNewBook />
-      <BooksList books={initialBooks} />
+      <AddNewBook onAddBook={handleAddBook} />
+      <BooksList books={books} />
     </div>
   );
 }
@@ -33,21 +41,39 @@ function Header() {
   return <h1>📚 My Books</h1>;
 }
 
-function AddNewBook() {
+function AddNewBook({ onAddBook }) {
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const newBook = { id: crypto.randomUUID(), title, author, isRead: false };
+    onAddBook(newBook);
+  }
+
   return (
-    <div className="add-new-book">
+    <form className="add-new-book" onSubmit={handleSubmit}>
       <div>
         <label>Title:</label>
-        <input type="text" />
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
       </div>
 
       <div>
         <label>Author:</label>
-        <input type="text" />
+        <input
+          type="text"
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+        />
       </div>
 
       <button>Add Book</button>
-    </div>
+    </form>
   );
 }
 
@@ -55,7 +81,7 @@ function BooksList({ books }) {
   return (
     <div>
       {books.map((book) => (
-        <Book book={book} />
+        <Book book={book} key={book.id} />
       ))}
       <select>
         <option value="all">All</option>
